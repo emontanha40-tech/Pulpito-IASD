@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "integracao": "Púlpito <-> Studio Visual Pro",
+  "render_targets": [
+    "web_player_ken_burns_16x9",
+    "telao_sse_sync_16x9",
+    "pptx_offline_widescreen_16x9",
+    "kit_divulgacao_story_9x16_png",
+    "kit_divulgacao_feed_1x1_png"
+  ],
+  "sermao": {
+    "id": "sabado-refugio-no-tempo",
+    "titulo": "Um Refúgio no Tempo",
+    "dia_liturgico": "sabado",
+    "formato": "Expositivo",
+    "duracao_tipo": "1 dia",
+    "crenca_numero": 20,
+    "departamento": "ancionato",
+    "direcao_visual_studio_pro": {
+      "estetica": "editorial-cinematografico-luz-volumetrica",
+      "proporcao": "16:9",
+      "transicao": "cross-dissolve-450ms",
+      "movimento": "ken-burns-18s-suave",
+      "paleta_base": {
+        "fundo": "#070b14",
+        "destaque": "#f59e0b",
+        "texto": "#ffffff"
+      }
+    },
+    "slides": [
+      {
+        "ordem": 1,
+        "marcador": "[SLIDE 01]",
+        "cena": "sabbath_gold",
+        "eyebrow": "CULTO DIVINO • CRENÇA 20",
+        "titulo": "Um Refúgio no Tempo",
+        "subtitulo": "Êxodo 20:8-11 • Marcos 2:27-28"
+      }
+    ]
+  }
+}

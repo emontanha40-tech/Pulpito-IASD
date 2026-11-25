@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telão Cinematográfico — Púlpito Pro IASD</title>
+  <link rel="stylesheet" href="estilo.css?v=20261125b" />
+  <style>
+    body { overflow: hidden; background: #000; }
+    .telao-setup {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1e293b 0%, #020617 70%);
+      padding: 20px;
+      z-index: 20;
+    }
+    .telao-box {
+      max-width: 440px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+    .telao-live {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    .telao-live.ativo { display: flex; }
+    .telao-hud {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      opacity: 0.28;
+      transition: opacity 0.25s;
+    }
+    .telao-hud:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <section id="setup" class="telao-setup">
+    <div class="telao-box">
+      <span class="brand-eyebrow">Studio Visual Pro • Modo Projeção 16:9</span>
+      <h1 style="margin:0;font-size:24px;">Telão Púlpito<span style="color:#fbbf24;">IASD</span></h1>
+      <p style="margin:0;font-size:13px;color:#94a3b8;">Digite o código exibido no celular do pregador para sincronizar os slides cinematográficos em tempo real.</p>
+      <input id="codigo-input" class="select-clean" style="text-align:center;font-size:20px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;" placeholder="IASD-0000" />
+      <button id="btn-conectar" class="btn-primary" type="button">Conectar Projeção ao Vivo</button>
+      <a href="./" class="btn-secondary">← Voltar ao App do Pregador</a>
+      <div id="erro-msg" style="font-size:12px;color:#fb7185;"></div>
+    </div>
+  </section>
+
+  <section id="live" class="telao-live">
+    <div class="telao-hud">
+      <span id="hud-sala" class="badge badge-pro">AO VIVO</span>
+      <button id="btn-full" class="btn-secondary" type="button">⛶ Tela Cheia</button>
+    </div>
+    <div class="cinema-frame">
+      <img id="telao-bg" class="cinema-bg ken-burns" alt="Cenário de projeção" />
+      <div id="telao-content" class="cinema-content">
+        <div class="cinema-accent"></div>
+        <div id="telao-eyebrow" class="cinema-eyebrow"></div>
+        <h2 id="telao-title" class="cinema-title"></h2>
+        <p id="telao-sub" class="cinema-sub"></p>
+      </div>
+    </div>
+  </section>
+
+  <script src="cenas.js?v=20261125b"></script>
+  <script>
+    (function () {
+      const BASE = location.pathname.replace(/\/telao(?:\.html)?\/?$/, "").replace(/\/$/, "");
+      const params = new URLSearchParams(location.search);
+      const salaParam = (params.get("sala") || "").trim().toUpperCase();
+      const input = document.getElementById("codigo-input");
+      const erro = document.getElementById("erro-msg");
+      let es = null;
+
+      function aplicarSlide(data) {
+        const sl = data.slide || {};
+        const content = document.getElementById("telao-content");
+        content.style.opacity = "0";
+        setTimeout(() => {
+          document.getElementById("telao-bg").src = window.StudioVisualPro.svgDataUrl(sl.cena || "sabbath_gold");
+          document.getElementById("telao-eyebrow").textContent = sl.eyebrow || "";
+          document.getElementById("telao-title").textContent = sl.titulo || "";
+          document.getElementById("telao-sub").textContent = sl.subtitulo || "";
+          document.getElementById("hud-sala").textContent = `${data.codigo} • ${data.slide_idx + 1}/${data.total_slides}`;
+          content.style.opacity = "1";
+        }, 160);
+      }
+
+      async function conectar(codigo) {
+        const cod = codigo.trim().toUpperCase();
+        if (!cod) return;
+        erro.textContent = "";
+        const res = await fetch(`${BASE}/api/sessao/${encodeURIComponent(cod)}`);
+        if (!res.ok) {
+          erro.textContent = "Sala não encontrada. Inicie a sincronização no celular do pregador.";
+          return;
+        }
+        const inicial = await res.json();
+        document.getElementById("setup").style.display = "none";
+        document.getElementById("live").classList.add("ativo");
+        aplicarSlide(inicial);
+
+        if (es) es.close();
+        es = new EventSource(`${BASE}/api/sessao/${encodeURIComponent(cod)}/stream`);
+        es.onmessage = (ev) => {
+          try {
+            aplicarSlide(JSON.parse(ev.data));
+          } catch {}
+        };
+      }
+
+      document.getElementById("btn-conectar").addEventListener("click", () => conectar(input.value));
+      document.getElementById("btn-full").addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+
+      if (salaParam) {
+        input.value = salaParam;
+        conectar(salaParam);
+      }
+    })();
+  </script>
+</body>
+</html>
