@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import socket
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -126,6 +127,17 @@ class PulpitoHandler(BaseHTTPRequestHandler):
             return
         path = self._norm_path(parsed.path)
         qs = parse_qs(parsed.query)
+
+        if path == "/api/rede":
+            ip = "127.0.0.1"
+            try:
+                with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
+                    sk.connect(("10.255.255.255", 1))
+                    ip = sk.getsockname()[0]
+            except OSError:
+                pass
+            self._send_json({"ip": ip, "porta": self.server.server_address[1]})
+            return
 
         if path == "/api/saude":
             self._send_json(
@@ -320,7 +332,7 @@ def criar_servidor(
 
 
 def main() -> None:
-    host = os.environ.get("PULPITO_HOST", "127.0.0.1")
+    host = os.environ.get("PULPITO_HOST", "0.0.0.0")
     port = int(os.environ.get("PULPITO_PORT", "4185"))
     srv = criar_servidor(host=host, port=port)
     print(f"Púlpito Pro IASD ativo em http://{host}:{port}", flush=True)

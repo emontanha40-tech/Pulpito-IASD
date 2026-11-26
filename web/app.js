@@ -1,6 +1,12 @@
 /* Púlpito Pro IASD — Aplicação PWA Interativa Completa */
 (function () {
   const BASE = location.pathname.startsWith("/pulpito") ? "/pulpito" : "";
+  let ORIGEM = location.origin;
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    fetch(`${BASE}/api/rede`).then((r) => r.json()).then((d) => {
+      if (d.ip && d.ip !== "127.0.0.1") ORIGEM = `http://${d.ip}:${d.porta}`;
+    }).catch(() => {});
+  }
   const apiUrl = (p) => `${BASE}${p}`;
 
   const state = {
@@ -650,8 +656,8 @@
     const sermoes = state.catalogo.sermoes || [];
     const salvos = sermoes.filter((s) => state.offlineIds.has(s.id));
     const telaoUrl = state.sessaoCodigo
-      ? `${location.origin}${BASE}/telao?sala=${encodeURIComponent(state.sessaoCodigo)}`
-      : `${location.origin}${BASE}/telao`;
+      ? `${ORIGEM}${BASE}/telao?sala=${encodeURIComponent(state.sessaoCodigo)}`
+      : `${ORIGEM}${BASE}/telao`;
 
     contentEl.innerHTML = `
       <div class="section-card">
@@ -1139,7 +1145,7 @@
       true
     );
     if (data?.codigo) {
-      const link = `${location.origin}${BASE}/telao?sala=${encodeURIComponent(data.codigo)}`;
+      const link = `${ORIGEM}${BASE}/telao?sala=${encodeURIComponent(data.codigo)}`;
       try {
         await navigator.clipboard.writeText(link);
       } catch {}
@@ -1199,7 +1205,7 @@
       true
     );
     if (data?.codigo) {
-      const link = `${location.origin}${BASE}/telao?sala=${encodeURIComponent(data.codigo)}`;
+      const link = `${ORIGEM}${BASE}/telao?sala=${encodeURIComponent(data.codigo)}`;
       try {
         await navigator.clipboard.writeText(link);
       } catch {}
