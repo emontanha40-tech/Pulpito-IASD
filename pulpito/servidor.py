@@ -129,13 +129,18 @@ class PulpitoHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
         if path == "/api/rede":
-            ip = "127.0.0.1"
-            try:
-                with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
-                    sk.connect(("10.255.255.255", 1))
-                    ip = sk.getsockname()[0]
-            except OSError:
-                pass
+            ip = os.environ.get("PULPITO_IP_PUBLICO") or "127.0.0.1"
+            if ip == "127.0.0.1":
+                # Prefere o IP Tailscale (100.64.0.0/10); senão, IP da rota padrão
+                for alvo in ("100.100.100.100", "10.255.255.255"):
+                    try:
+                        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
+                            sk.connect((alvo, 1))
+                            ip = sk.getsockname()[0]
+                        if ip.startswith("100."):
+                            break
+                    except OSError:
+                        pass
             self._send_json({"ip": ip, "porta": self.server.server_address[1]})
             return
 
