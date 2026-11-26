@@ -1,5 +1,5 @@
-const CACHE_NAME = "pulpito-iasd-v3";
-const SHELL = ["./", "estilo.css?v=20261126a", "cenas.js?v=20261126a", "app.js?v=20261126a", "telao", "icon.svg", "manifest.webmanifest"];
+const CACHE_NAME = "pulpito-iasd-v4";
+const SHELL = ["./", "estilo.css?v=20261126b", "cenas.js?v=20261126b", "app.js?v=20261126b", "telao", "icon.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(SHELL)).catch(() => {}));

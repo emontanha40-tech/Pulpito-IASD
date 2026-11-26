@@ -84,8 +84,7 @@
     const plano = state.catalogo?.usuario?.plano || "gratuito";
     const badge = $("#plano-badge");
     badge.textContent = plano === "pro" ? "PRO ATIVO" : "BASE";
-    badge.style.borderColor = plano === "pro" ? "rgba(245,158,11,0.55)" : "rgba(52,211,153,0.4)";
-    badge.style.color = plano === "pro" ? "#fde68a" : "#6ee7b7";
+    badge.classList.toggle("is-pro", plano === "pro");
   }
 
   function getSermao(id) {
@@ -164,6 +163,14 @@
     else if (state.tab === "loja") renderLoja();
   }
 
+  const ICO = {
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>',
+    mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+    tv: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  };
+
   function renderDescobrir() {
     const f = state.filtros;
     const filtrados = filtrarSermoes();
@@ -171,8 +178,26 @@
     const deptos = state.catalogo.departamentos || [];
 
     contentEl.innerHTML = `
+      <section class="hero">
+        <h2 class="hero-hello">Olá, Pastor</h2>
+        <p class="hero-sub">Prepare e projete sua mensagem</p>
+      </section>
+      <div class="stat-grid">
+        <div class="stat-card stat-dark"><span class="stat-label">Sermões</span><strong>${(state.catalogo.sermoes || []).length}</strong></div>
+        <div class="stat-card"><span class="stat-label">Crenças</span><strong class="c-blue">${(state.catalogo.crencas || []).length || 28}</strong></div>
+        <div class="stat-card"><span class="stat-label">Departamentos</span><strong>${deptos.length}</strong></div>
+        <div class="stat-card"><span class="stat-label">Offline</span><strong class="c-green">${state.offlineIds.size}</strong></div>
+      </div>
+      <h3 class="section-title">Favoritos</h3>
+      <div class="fav-grid">
+        <button class="fav" data-go="crencas" type="button"><span class="fav-ico">${ICO.book}</span>Crenças</button>
+        <button class="fav" data-go="pulpito" type="button"><span class="fav-ico">${ICO.mic}</span>Púlpito</button>
+        <button class="fav" data-go="loja" type="button"><span class="fav-ico">${ICO.star}</span>Packs</button>
+        <button class="fav" id="fav-telao" type="button"><span class="fav-ico">${ICO.tv}</span>Telão</button>
+      </div>
+      <h3 class="section-title">Catálogo</h3>
       <div class="search-box">
-        <span>🔍</span>
+        <span class="search-ico">${ICO.search}</span>
         <input id="input-busca" type="search" value="${esc(f.busca)}" placeholder="Buscar tema, verso, crença ou #tag..." />
         ${f.busca || f.tag ? `<button id="btn-clear-search" class="chip" type="button">Limpar</button>` : ""}
       </div>
@@ -290,6 +315,10 @@
       state.filtros.departamento = e.target.value;
       render();
     });
+    document.querySelectorAll("[data-go]").forEach((b) =>
+      b.addEventListener("click", () => { state.tab = b.dataset.go; state.sermaoAtualId = null; render(); window.scrollTo(0, 0); })
+    );
+    $("#fav-telao")?.addEventListener("click", () => { state.tab = "pulpito"; state.sermaoAtualId = null; render(); window.scrollTo(0, 0); });
     bindCardEvents();
   }
 
@@ -417,14 +446,14 @@
 
       <div class="action-grid">
         <button id="act-cinema" class="btn-primary" type="button">▶ Projetar (Ken Burns)</button>
-        <button id="act-pulpito" class="btn-primary" style="background:#f8fafc;" type="button">🎙 Modo Púlpito OLED</button>
+        <button id="act-pulpito" class="btn-primary" style="background:var(--ink);color:#fff;" type="button">🎙 Modo Púlpito OLED</button>
         <button id="act-copiar" class="btn-secondary" type="button">📋 Bloco de Notas</button>
         <button id="act-pdf" class="btn-secondary" type="button">🖨 Exportar PDF Grande</button>
         <a id="act-pptx" class="btn-secondary" href="${apiUrl(`/api/export/pptx/${encodeURIComponent(s.id)}?dia=${state.diaAtualIdx}`)}" download>📊 Baixar PPTX Offline</a>
         <button id="act-kit" class="btn-secondary" type="button">🎨 Kit Divulgação PNG</button>
       </div>
 
-      <button id="act-offline" class="btn-secondary" style="width:100%;border-color:${offline ? "rgba(56,189,248,0.6)" : "var(--border)"};" type="button">
+      <button id="act-offline" class="btn-secondary" style="width:100%;border-color:${offline ? "var(--blue)" : "var(--border)"};" type="button">
         ${offline ? "✓ Pacote salvo no aparelho (Modo Offline pronto)" : "📥 Salvar Pacote Offline (Igrejas sem internet)"}
       </button>
 
@@ -466,13 +495,13 @@
           ${dia.slides
             .map(
               (sl, idx) => `
-              <button class="belief-item" style="text-align:left;color:#fff;" data-jump-slide="${idx}" type="button">
+              <button class="belief-item" style="text-align:left;color:var(--text);" data-jump-slide="${idx}" type="button">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="color:#fde68a;font-size:12px;">${esc(sl.marcador)} • ${esc(sl.eyebrow)}</strong>
-                  <span style="font-size:11px;color:#94a3b8;">Projetar ▶</span>
+                  <strong style="color:var(--accent-ink);font-size:12px;">${esc(sl.marcador)} • ${esc(sl.eyebrow)}</strong>
+                  <span style="font-size:11px;color:var(--muted);">Projetar ▶</span>
                 </div>
                 <div style="font-weight:700;margin-top:4px;">${esc(sl.titulo)}</div>
-                <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">${esc(sl.subtitulo)}</div>
+                <div style="font-size:12px;color:var(--text-2);margin-top:2px;">${esc(sl.subtitulo)}</div>
               </button>`
             )
             .join("")}
@@ -481,10 +510,10 @@
 
       <div class="section-card">
         <h3>Notas Pessoais Sincronizadas</h3>
-        <p style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Adicione ilustrações locais, nomes da igreja ou avisos. Elas entram automaticamente na cópia, no PDF e no Modo Púlpito.</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Adicione ilustrações locais, nomes da igreja ou avisos. Elas entram automaticamente na cópia, no PDF e no Modo Púlpito.</p>
         <textarea id="textarea-notas" class="notes-textarea" placeholder="Ex.: Lembrar de agradecer à equipe do Ministério da Família e citar o testemunho do irmão Carlos...">${esc(notaAtual)}</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-          <span id="nota-status" style="font-size:12px;color:#94a3b8;">Sincronização ativa</span>
+          <span id="nota-status" style="font-size:12px;color:var(--muted);">Sincronização ativa</span>
           <button id="btn-salvar-nota" class="btn-primary" type="button">Salvar Nota</button>
         </div>
       </div>
@@ -549,7 +578,7 @@
 
       <div class="section-card">
         <h3>Base Oficial — Nisto Cremos &amp; Manual da Igreja</h3>
-        <p style="font-size:13px;color:#cbd5e1;">Toque em qualquer uma das 28 Crenças Fundamentais agrupadas nos 6 eixos oficiais para consultar o resumo doutrinário e filtrar sermões ligados a ela.</p>
+        <p style="font-size:13px;color:var(--text-2);">Toque em qualquer uma das 28 Crenças Fundamentais agrupadas nos 6 eixos oficiais para consultar o resumo doutrinário e filtrar sermões ligados a ela.</p>
       </div>
 
       ${eixos
@@ -580,19 +609,19 @@
                           <span class="belief-num">${c.numero}</span>
                           <div>
                             <strong style="font-size:14px;">${esc(c.titulo)}</strong>
-                            <div style="font-size:11px;color:#94a3b8;">${esc(c.texto)}</div>
+                            <div style="font-size:11px;color:var(--muted);">${esc(c.texto)}</div>
                           </div>
                         </div>
-                        <span style="font-size:11px;color:${temSermao ? "#6ee7b7" : "#94a3b8"};">${temSermao ? "Com sermão ✓" : aberto ? "▲" : "▼"}</span>
+                        <span style="font-size:11px;color:${temSermao ? "var(--green)" : "var(--muted)"};">${temSermao ? "Com sermão ✓" : aberto ? "▲" : "▼"}</span>
                       </div>
                       ${
                         aberto
-                          ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.15);">
-                              <p style="margin:0 0 10px;font-size:13px;color:#e2e8f0;line-height:1.55;">${esc(c.resumo)}</p>
+                          ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+                              <p style="margin:0 0 10px;font-size:13px;color:var(--text-2);line-height:1.55;">${esc(c.resumo)}</p>
                               ${
                                 temSermao
                                   ? `<button class="btn-primary" style="width:100%;" data-filtrar-crenca="${c.numero}" type="button">Ver Sermão da Crença ${c.numero}</button>`
-                                  : `<span style="font-size:12px;color:#fde68a;">Disponível no acervo trimestral Pro • Pronto para novo esboço</span>`
+                                  : `<span style="font-size:12px;color:var(--accent-ink);">Disponível no acervo trimestral Pro • Pronto para novo esboço</span>`
                               }
                             </div>`
                           : ""
@@ -605,16 +634,16 @@
         .join("")}
 
       <div class="axis-block">
-        <strong style="font-size:15px;color:#fde68a;">8 Departamentos da Igreja</strong>
+        <strong style="font-size:15px;color:var(--accent-ink);">8 Departamentos da Igreja</strong>
         ${deptos
           .map(
             (d) => `
-            <button class="belief-item" style="text-align:left;color:#fff;" data-filtrar-depto="${d.id}" type="button">
+            <button class="belief-item" style="text-align:left;color:var(--text);" data-filtrar-depto="${d.id}" type="button">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <strong style="font-size:14px;">${esc(d.nome)}</strong>
                 <span class="badge">${esc(d.sigla)}</span>
               </div>
-              <div style="font-size:12px;color:#94a3b8;margin-top:4px;">${esc(d.foco)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(d.foco)}</div>
             </button>`
           )
           .join("")}
@@ -662,14 +691,14 @@
     contentEl.innerHTML = `
       <div class="section-card">
         <h3>Central do Pregador — Modo Púlpito &amp; Telão</h3>
-        <p style="font-size:13px;color:#cbd5e1;">Use a tela preta OLED com cronômetro regressivo e controle os slides da projeção da igreja em tempo real direto do celular.</p>
+        <p style="font-size:13px;color:var(--text-2);">Use a tela preta OLED com cronômetro regressivo e controle os slides da projeção da igreja em tempo real direto do celular.</p>
         <div class="action-grid" style="margin-top:10px;">
           <button id="quick-pulpito" class="btn-primary" type="button">🎙 Abrir Teleprompter</button>
           <a class="btn-secondary" href="${esc(telaoUrl)}" target="_blank" rel="noopener">📺 Abrir Tela do Telão</a>
         </div>
         ${
           state.sessaoCodigo
-            ? `<p style="margin-top:10px;font-size:12px;color:#6ee7b7;">Sala ativa do Telão: <strong>${esc(state.sessaoCodigo)}</strong></p>`
+            ? `<p style="margin-top:10px;font-size:12px;color:var(--green);">Sala ativa do Telão: <strong>${esc(state.sessaoCodigo)}</strong></p>`
             : ""
         }
       </div>
@@ -678,14 +707,14 @@
         <h3>Pacotes Salvos Offline (${salvos.length})</h3>
         ${
           salvos.length === 0
-            ? `<p style="font-size:13px;color:#94a3b8;">Nenhum pacote salvo ainda. Abra qualquer sermão e toque em <strong>Salvar Pacote Offline</strong> para pregar em igrejas sem sinal de internet.</p>`
+            ? `<p style="font-size:13px;color:var(--muted);">Nenhum pacote salvo ainda. Abra qualquer sermão e toque em <strong>Salvar Pacote Offline</strong> para pregar em igrejas sem sinal de internet.</p>`
             : salvos
                 .map(
                   (s) => `
                   <div class="belief-item" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
                     <div>
                       <strong>${esc(s.titulo)}</strong>
-                      <div style="font-size:12px;color:#94a3b8;">${esc(s.dia_label)} • ${s.dias.length} dia(s)</div>
+                      <div style="font-size:12px;color:var(--muted);">${esc(s.dia_label)} • ${s.dias.length} dia(s)</div>
                     </div>
                     <button class="btn-primary" data-open-sermao="${s.id}" type="button">Abrir</button>
                   </div>`
@@ -701,12 +730,12 @@
             .slice(0, 4)
             .map(
               (s) => `
-              <button class="belief-item" style="text-align:left;color:#fff;display:flex;justify-content:space-between;align-items:center;" data-open-sermao="${s.id}" type="button">
+              <button class="belief-item" style="text-align:left;color:var(--text);display:flex;justify-content:space-between;align-items:center;" data-open-sermao="${s.id}" type="button">
                 <div>
                   <strong>${esc(s.titulo)}</strong>
-                  <div style="font-size:12px;color:#94a3b8;">${esc(s.dia_label)} • ${esc(s.formato)}</div>
+                  <div style="font-size:12px;color:var(--muted);">${esc(s.dia_label)} • ${esc(s.formato)}</div>
                 </div>
-                <span style="color:#fde68a;font-weight:700;">Abrir →</span>
+                <span style="color:var(--accent-ink);font-weight:700;">Abrir →</span>
               </button>`
             )
             .join("")}
@@ -729,7 +758,7 @@
     contentEl.innerHTML = `
       <div class="section-card">
         <h3>Planos de Assinatura</h3>
-        <p style="font-size:13px;color:#cbd5e1;">Alterne abaixo para testar a experiência do Plano Base (Gratuito) ou da Assinatura Pro completa.</p>
+        <p style="font-size:13px;color:var(--text-2);">Alterne abaixo para testar a experiência do Plano Base (Gratuito) ou da Assinatura Pro completa.</p>
       </div>
 
       ${planos
@@ -741,8 +770,8 @@
               <span class="badge ${p.id === planoAtual ? "badge-free" : "badge-pro"}">${p.id === planoAtual ? "Ativo agora" : p.destaque ? "Recomendado" : "Gratuito"}</span>
             </div>
             <div>
-              <span style="font-size:26px;font-weight:800;color:#fde68a;">${esc(p.preco)}</span>
-              <span style="font-size:12px;color:#94a3b8;"> ${esc(p.periodo)}</span>
+              <span style="font-size:26px;font-weight:800;color:var(--accent-ink);">${esc(p.preco)}</span>
+              <span style="font-size:12px;color:var(--muted);"> ${esc(p.periodo)}</span>
             </div>
             <ul class="check-list">
               ${p.recursos.map((r) => `<li>${esc(r)}</li>`).join("")}
@@ -756,7 +785,7 @@
 
       <div class="section-card">
         <h3>Loja de Packs Trimestrais (In-App)</h3>
-        <p style="font-size:13px;color:#cbd5e1;">Campanhas prontas com séries completas, artes de WhatsApp/Instagram e slides cinematográficos Studio Visual Pro.</p>
+        <p style="font-size:13px;color:var(--text-2);">Campanhas prontas com séries completas, artes de WhatsApp/Instagram e slides cinematográficos Studio Visual Pro.</p>
       </div>
 
       ${packs
@@ -766,10 +795,10 @@
             <div class="pack-card" style="border-left:4px solid ${pk.cor};">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <span class="badge badge-pro">${esc(pk.badge)}</span>
-                <strong style="color:#fde68a;font-size:17px;">${esc(pk.preco)}</strong>
+                <strong style="color:var(--accent-ink);font-size:17px;">${esc(pk.preco)}</strong>
               </div>
               <h4 style="margin:0;font-size:17px;">${esc(pk.titulo)}</h4>
-              <p style="margin:0;font-size:13px;color:#94a3b8;">${esc(pk.subtitulo)}</p>
+              <p style="margin:0;font-size:13px;color:var(--muted);">${esc(pk.subtitulo)}</p>
               <ul class="check-list">
                 ${pk.itens.map((i) => `<li>${esc(i)}</li>`).join("")}
               </ul>

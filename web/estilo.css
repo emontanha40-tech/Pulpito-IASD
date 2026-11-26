@@ -1,5 +1,5 @@
 :root {
-  --bg: #020617;
+  --bg: #f5f3f0;
   --surface: #0f172a;
   --surface-2: #1e293b;
   --border: rgba(148, 163, 184, 0.16);
@@ -833,3 +833,118 @@ main#app-content {
     margin-bottom: 14pt;
   }
 }
+
+
+/* ============ TEMA CLARO PREMIUM (app) ============ */
+:root {
+  --bg: #f5f3f0;
+  --surface: #ffffff;
+  --surface-2: #f1f4f9;
+  --border: rgba(15, 42, 92, 0.09);
+  --text: #0b1b3a;
+  --text-2: #3b4a6b;
+  --muted: #6b7794;
+  --ink: #0f2a5c;
+  --accent-ink: #b45309;
+  --blue: #2f5bd6;
+  --green: #1f8a4c;
+  --red: #c0233f;
+  --shadow: 0 6px 22px rgba(15, 42, 92, 0.08), 0 1px 3px rgba(15, 42, 92, 0.05);
+  --grad: linear-gradient(135deg, #12295a 0%, #1f3f84 100%);
+}
+.overlay {
+  --text: #f8fafc; --text-2: #cbd5e1; --muted: #94a3b8; --surface: #0f172a;
+  --border: rgba(148, 163, 184, 0.16); --accent-ink: #fde68a; --green: #6ee7b7;
+  color: var(--text);
+}
+html, body { background: var(--bg); color: var(--text); }
+.app-shell { background: var(--bg); border: 0; box-shadow: none; }
+
+.topbar { background: rgba(245, 243, 240, 0.9); border-bottom: 0; padding: 16px 20px 8px; }
+.brand-eyebrow { color: var(--muted); letter-spacing: 0.14em; }
+.brand-title { font-size: 22px; color: var(--ink); letter-spacing: -0.03em; }
+.brand-title span { color: var(--blue); margin-left: 4px; }
+.pill-status { background: #fff; border: 1px solid var(--border); color: var(--green); box-shadow: var(--shadow); }
+.pill-status.is-pro { color: var(--accent-ink); }
+.pill-gold { background: var(--grad); color: #fff; border: 0; padding: 8px 14px; box-shadow: 0 6px 16px rgba(18, 41, 90, 0.28); }
+.pill-gold:hover { background: var(--grad); filter: brightness(1.1); }
+main#app-content { padding: 8px 20px 120px; gap: 18px; }
+
+.hero-hello { margin: 4px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.hero-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.section-title { margin: 6px 0 -6px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.stat-card strong { font-size: 26px; letter-spacing: -0.03em; color: var(--text); }
+.stat-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.stat-dark { background: var(--grad); }
+.stat-dark .stat-label { color: rgba(255, 255, 255, 0.7); }
+.stat-dark strong { color: #fff; }
+.c-blue { color: var(--blue) !important; }
+.c-green { color: var(--green) !important; }
+
+.fav-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fav { background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer; padding: 0; }
+.fav-ico { width: 62px; height: 62px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); display: grid; place-items: center; transition: transform 0.15s; }
+.fav:active .fav-ico { transform: scale(0.94); }
+.fav-ico svg, .nav-icon, .search-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fav-ico svg { width: 26px; height: 26px; color: var(--ink); }
+
+.search-box { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 13px 18px; box-shadow: var(--shadow); }
+.search-ico svg { width: 20px; height: 20px; color: var(--muted); display: block; }
+.search-box input { color: var(--text); }
+.filter-label { color: var(--muted); letter-spacing: 0.06em; }
+.chip { background: #fff; border: 1px solid var(--border); color: var(--text-2); box-shadow: 0 2px 8px rgba(15, 42, 92, 0.05); padding: 8px 14px; }
+.chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.select-clean { background: #fff; border: 1px solid var(--border); color: var(--text); border-radius: 16px; padding: 12px 14px; box-shadow: var(--shadow); }
+
+.liturgy-card { background: #fff; border: 1px solid transparent; color: var(--text); border-radius: 20px; box-shadow: var(--shadow); }
+.liturgy-card.active { background: var(--grad); border-color: transparent; }
+.liturgy-card strong { color: var(--text); }
+.liturgy-card.active strong { color: #fff; }
+.liturgy-card.active span { color: rgba(255, 255, 255, 0.75); }
+.liturgy-card em { color: var(--blue); }
+.liturgy-card.active em { color: #fcd34d; }
+
+.sermon-card, .section-card, .axis-block, .pack-card { background: #fff; border: 0; border-radius: 24px; box-shadow: var(--shadow); }
+.sermon-card:hover { border-color: transparent; }
+.section-card h3 { color: var(--blue); }
+.section-card p { color: var(--text-2); }
+.sermon-cover-overlay { background: linear-gradient(180deg, rgba(11, 27, 58, 0.1) 0%, rgba(11, 27, 58, 0.82) 100%); }
+.badge { background: rgba(255, 255, 255, 0.9); color: var(--ink); border: 0; }
+.badge-pro { background: #fef3c7; color: #92400e; }
+.badge-free { background: #dcfce7; color: #166534; }
+.badge-offline { background: #dbeafe; color: #1e40af; }
+.axis-block .badge, .belief-head .badge, .belief-item .badge { background: var(--surface-2); }
+.tag-btn { background: var(--surface-2); border: 0; color: var(--ink); border-radius: 999px; padding: 5px 10px; }
+.sermon-meta { color: var(--muted); }
+
+.btn-primary { background: var(--grad); color: #fff; border-radius: 16px; box-shadow: 0 6px 16px rgba(18, 41, 90, 0.22); }
+.btn-secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); }
+.btn-secondary:hover { border-color: var(--blue); }
+.overlay .btn-secondary { background: rgba(30, 41, 59, 0.9); color: #f8fafc; box-shadow: none; }
+.overlay .btn-primary { background: var(--amber); color: #020617; box-shadow: none; }
+.overlay .pill-gold { background: rgba(245, 158, 11, 0.12); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.35); box-shadow: none; }
+.back-btn { background: #fff; border: 1px solid var(--border); color: var(--ink); border-radius: 999px; box-shadow: var(--shadow); }
+.slide-chip { background: #eef2ff; border-color: #c7d2fe; color: #3730a3; }
+.notes-textarea { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.notes-textarea:focus { border-color: var(--blue); }
+
+.belief-item { background: var(--surface-2); border: 0; border-radius: 16px; color: var(--text); }
+.belief-num { background: #dbe5ff; color: var(--ink); }
+.check-list { color: var(--text-2); }
+.pack-card.highlight { box-shadow: 0 0 0 2px var(--blue), var(--shadow); }
+
+.bottom-nav { background: rgba(255, 255, 255, 0.94); border-top: 1px solid var(--border); padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(15, 42, 92, 0.06); }
+.nav-btn { color: var(--muted); font-weight: 600; gap: 4px; }
+.nav-icon { width: 46px; height: 32px; padding: 5px 11px; border-radius: 14px; box-sizing: border-box; transition: 0.2s; }
+.nav-btn.active { color: var(--ink); font-weight: 800; }
+.nav-btn.active .nav-icon { background: var(--grad); color: #fff; box-shadow: 0 6px 14px rgba(18, 41, 90, 0.3); }
+
+.toast { background: #0f2a5c; color: #fff; border: 0; box-shadow: 0 10px 30px rgba(15, 42, 92, 0.3); }
+.overlay .kit-panel, .kit-panel { background: #0f172a; color: #f8fafc; }
+.kit-panel .select-clean { background: rgba(2, 6, 23, 0.65); color: #f8fafc; border-color: rgba(148, 163, 184, 0.16); box-shadow: none; }
+.kit-panel .chip { background: rgba(30, 41, 59, 0.65); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.16); box-shadow: none; }
+.kit-panel .chip.active { background: var(--amber); color: #020617; }
+.kit-panel .brand-eyebrow { color: var(--amber-soft); }
