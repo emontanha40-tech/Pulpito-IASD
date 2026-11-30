@@ -14,3 +14,5 @@ Atualizado em: 2026-11-25
 - `Pulpito-IASD/pulpito/dados_iasd.py`, `Pulpito-IASD/pulpito/banco.py`, `Pulpito-IASD/pulpito/pptx_gen.py`, `Pulpito-IASD/pulpito/servidor.py`
 - `Pulpito-IASD/web/index.html`, `Pulpito-IASD/web/telao.html`, `Pulpito-IASD/web/estilo.css`, `Pulpito-IASD/web/cenas.js`, `Pulpito-IASD/web/app.js`, `Pulpito-IASD/web/sw.js`
 - `Pulpito-IASD/tests/test_pulpito.py`
+
+- 2026-11-30: regras de engenharia sênior do Assessor de Programação aplicadas (`docs/REGRAS_ENGENHEIRO*.md` + bloco `regras-engenheiro-senior-v1` em CLAUDE.md/GEMINI.md/AGENTS.md). Fonte única: repositório Assessor-Programacao.
